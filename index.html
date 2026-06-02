@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>6x6 Matrix Control</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; background: #222; color: white; }
+        .grid { display: grid; grid-template-columns: repeat(6, 50px); gap: 5px; margin: 20px; }
+        .pixel { width: 50px; height: 50px; border: 1px solid #444; cursor: pointer; background: #000; }
+        .controls { margin-bottom: 20px; }
+        button { padding: 10px 20px; cursor: pointer; border-radius: 5px; border: none; font-weight: bold; }
+        .btn-connect { background: #27ae60; color: white; }
+        .btn-matrix { background: #2980b9; color: white; }
+    </style>
+</head>
+<body>
+    <h1>Контроллер Матрицы 6x6</h1>
+    <div class="controls">
+        <button class="btn-connect" onclick="connectSerial()">🔌 Подключить Bluetooth</button>
+        <input type="color" id="colorPicker" value="#00ff00">
+        <button class="btn-matrix" onclick="sendCommand('M')">🎬 Эффект Матрицы</button>
+        <button style="background: #c0392b; color: white;" onclick="sendCommand('C')">🗑 Очистить</button>
+    </div>
+
+    <div class="grid" id="matrix"></div>
+
+    <script>
+        let port;
+        let writer;
+
+        // Создаем сетку 6х6
+        const matrix = document.getElementById('matrix');
+        for (let y = 0; y < 6; y++) {
+            for (let x = 0; x < 6; x++) {
+                const div = document.createElement('div');
+                div.className = 'pixel';
+                div.onclick = () => drawPixel(x, y, div);
+                matrix.appendChild(div);
+            }
+        }
+
+        async function connectSerial() {
+            try {
+                port = await navigator.serial.requestPort();
+                await port.open({ baudRate: 9600 });
+                writer = port.writable.getWriter();
+                alert("Подключено!");
+            } catch (err) {
+                alert("Ошибка подключения: " + err);
+            }
+        }
+
+        async function sendCommand(text) {
+            if (!writer) return alert("Сначала подключи Bluetooth!");
+            const data = new TextEncoder().encode(text);
+            await writer.write(data);
+        }
+
+        async function drawPixel(x, y, element) {
+            const color = document.getElementById('colorPicker').value;
+            element.style.background = color;
+            
+            // Преобразуем HEX в RGB
+            const r = parseInt(color.substr(1,2), 16);
+            const g = parseInt(color.substr(3,2), 16);
+            const b = parseInt(color.substr(5,2), 16);
+            
+            // Отправляем команду P,x,y,r,g,b;
+            await sendCommand(`P,${x},${y},${r},${g},${b};`);
+        }
+    </script>
+</body>
+</html>
