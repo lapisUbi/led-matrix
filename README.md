@@ -23,3 +23,7 @@
     Откройте index.html в браузере, поддерживающем Web Serial API (например, Chrome или Edge).
 
     Подключитесь к устройству через кнопку «Подключить Bluetooth» и управляйте матрицей.
+
+Contributors 2:
+@lapisUbi
+@meinetwegen
